@@ -2,21 +2,73 @@ const express = require("express");
 const cors = require("cors");
 
 const app = express();
+
 app.use(cors());
 app.use(express.json());
+
+/* ---------------- USERS ---------------- */
+
+let users = [
+  {
+    id: 1,
+    email: "test@test.com",
+    password: "123456"
+  }
+];
+
+/* ---------------- EXPENSES ---------------- */
 
 let expenses = [
   { id: 1, title: "Food", amount: 500, category: "Food" },
   { id: 2, title: "Transport", amount: 200, category: "Travel" }
 ];
 
+/* ---------------- AUTH APIs ---------------- */
+
+app.post("/api/auth/login", (req, res) => {
+  const { email, password } = req.body;
+
+  const user = users.find(
+    u => u.email === email && u.password === password
+  );
+
+  if (!user) {
+    return res.status(401).json({
+      message: "Invalid credentials"
+    });
+  }
+
+  res.json({
+    token: "demo-token",
+    user
+  });
+});
+
+app.post("/api/auth/register", (req, res) => {
+  const { email, password } = req.body;
+
+  const newUser = {
+    id: Date.now(),
+    email,
+    password
+  };
+
+  users.push(newUser);
+
+  res.json({
+    token: "demo-token",
+    user: newUser
+  });
+});
+
 app.get("/api/auth/me", (req, res) => {
   res.json({
     id: 1,
-    name: "Demo User",
-    email: "demo@email.com"
+    email: "test@test.com"
   });
 });
+
+/* ---------------- EXPENSE APIs ---------------- */
 
 app.get("/api/expenses", (req, res) => {
   res.json(expenses);
@@ -27,21 +79,32 @@ app.post("/api/expenses", (req, res) => {
     id: Date.now(),
     ...req.body
   };
+
   expenses.push(newExpense);
-  res.status(201).json(newExpense);
+
+  res.json(newExpense);
 });
+
+/* ---------------- DASHBOARD ---------------- */
 
 app.get("/api/dashboard/summary", (req, res) => {
-  const total = expenses.reduce((sum, e) => sum + Number(e.amount), 0);
+
+  const totalExpenses = expenses.reduce(
+    (sum, e) => sum + Number(e.amount),
+    0
+  );
+
   res.json({
-    totalExpenses: total,
+    totalExpenses,
     count: expenses.length
   });
+
 });
 
-//app.listen(3000, () => console.log("API running on port 3000"));
+/* ---------------- SERVER ---------------- */
+
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
- console.log("API running on port " + PORT);
+  console.log("API running on port " + PORT);
 });
