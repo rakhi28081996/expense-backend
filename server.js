@@ -12,7 +12,7 @@ let users = [
   {
     id: 1,
     email: "test@test.com",
-    password: "123456"
+    password: "12345678"
   }
 ];
 
@@ -45,10 +45,20 @@ app.post("/api/auth/login", (req, res) => {
 });
 
 app.post("/api/auth/register", (req, res) => {
-  const { email, password } = req.body;
+
+  const { name, email, password } = req.body;
+
+  const existingUser = users.find(u => u.email === email);
+
+  if (existingUser) {
+    return res.status(400).json({
+      message: "User already exists"
+    });
+  }
 
   const newUser = {
     id: Date.now(),
+    name,
     email,
     password
   };
@@ -59,6 +69,7 @@ app.post("/api/auth/register", (req, res) => {
     token: "demo-token",
     user: newUser
   });
+
 });
 
 app.get("/api/auth/me", (req, res) => {
